@@ -7,28 +7,32 @@
 //! use tc_kem::{KemDecapsulator, KemEncapsulator, KemInit};
 //! use tc_ml_kem::{
 //!     MlKemDecapsulator, MlKemEncapsulator, MlKemKeyGenerationParams, MlKemKeyPairGenerator,
-//!     MlKemParameters,
+//!     MlKemParameters, MlKemPublicKey,
 //! };
 //!
-//! // The receiver generates a key pair and publishes the encapsulation key.
+//! // The receiver generates a key pair and publishes the encoding of the encapsulation key.
 //! let params = MlKemParameters::ML_KEM_768;
 //! let mut rng = rand::rng();
 //! let mut generator = MlKemKeyPairGenerator::new(&mut rng);
 //! generator.init(&MlKemKeyGenerationParams::new(params))?;
 //! let (public_key, private_key) = generator.generate_key_pair()?;
+//! let published = public_key.encoding().to_vec();
 //!
-//! // The sender encapsulates against it: the ciphertext to send, and its own shared secret.
-//! let mut sender = MlKemEncapsulator::new(params, rand::rng());
+//! // The sender reads the key from those bytes; `init` checks it.
+//! let public_key = MlKemPublicKey::from_encoding(params, published);
+//!
+//! // The sender encapsulates against it: the encapsulation to send, and its own shared secret.
+//! let mut sender = MlKemEncapsulator::new(params, &mut rng);
 //! sender.init(&public_key)?;
-//! let mut ciphertext = vec![0; sender.encapsulation_length()];
-//! let mut sender_secret = [0; 32];
-//! sender.encapsulate(&mut ciphertext, &mut sender_secret)?;
+//! let mut encapsulation = vec![0; sender.encapsulation_length()];
+//! let mut sender_secret = vec![0; sender.secret_length()];
+//! sender.encapsulate(&mut encapsulation, &mut sender_secret)?;
 //!
 //! // The receiver decapsulates with the private key and recovers the same secret.
 //! let mut receiver = MlKemDecapsulator::new(params);
 //! receiver.init(&private_key)?;
-//! let mut receiver_secret = [0; 32];
-//! receiver.decapsulate(&ciphertext, &mut receiver_secret)?;
+//! let mut receiver_secret = vec![0; receiver.secret_length()];
+//! receiver.decapsulate(&encapsulation, &mut receiver_secret)?;
 //! assert_eq!(sender_secret, receiver_secret);
 //! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```

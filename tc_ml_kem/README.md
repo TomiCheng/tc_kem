@@ -38,13 +38,13 @@ None; the crate always uses `alloc` for its keys.
 ```rust
 let mut sender = MlKemEncapsulator::new(MlKemParameters::ML_KEM_768, rng);
 sender.init(&public_key)?;
-let mut ciphertext = vec![0; sender.encapsulation_length()];
+let mut encapsulation = vec![0; sender.encapsulation_length()];
 let mut secret = [0; 32];
-sender.encapsulate(&mut ciphertext, &mut secret)?;
+sender.encapsulate(&mut encapsulation, &mut secret)?;
 
 let mut receiver = MlKemDecapsulator::new(MlKemParameters::ML_KEM_768);
 receiver.init(&private_key)?;
-receiver.decapsulate(&ciphertext, &mut secret)?;
+receiver.decapsulate(&encapsulation, &mut secret)?;
 ```
 
 ## Security
