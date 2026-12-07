@@ -1,0 +1,13 @@
+[package]
+name = "tc_kem"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "The key encapsulation mechanism (KEM) traits, after Bouncy Castle's IKemEncapsulator and IKemDecapsulator."
+readme = "README.md"
+documentation = "https://docs.rs/tc_kem"
+keywords = ["kem", "key-encapsulation", "cryptography", "no-std"]
+categories = ["cryptography", "no-std"]
+include = ["src/**", "README.md", "CHANGELOG.md", "LICENSE-MIT", "LICENSE-APACHE"]
